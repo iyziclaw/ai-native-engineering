@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const result = calculateResults(answers, survey.assessmentData);
+  const result = await calculateResults(answers, survey.assessmentData);
 
   return NextResponse.json({
     message:
