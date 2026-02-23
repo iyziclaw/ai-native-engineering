@@ -58,12 +58,18 @@ function ResultsContent() {
     }
   }, [isPreExplorer]);
 
-  const result = useMemo(() => {
-    if (!surveyData || !maturityAnswers) {
-      return null;
-    }
+  const [result, setResult] = useState<Awaited<ReturnType<typeof calculateResults>> | null>(null);
+  const [loading, setLoading] = useState(true);
 
-    return calculateResults(maturityAnswers, surveyData);
+  useEffect(() => {
+    if (surveyData && maturityAnswers) {
+      calculateResults(maturityAnswers, surveyData)
+        .then(setResult)
+        .catch(console.error)
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
   }, [maturityAnswers, surveyData]);
 
   useEffect(() => {
@@ -96,7 +102,7 @@ function ResultsContent() {
       .catch(() => {});
   }, [isPreExplorer, maturityAnswers, result]);
 
-  if (!surveyData) {
+  if (!surveyData || loading) {
     return (
       <main className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center">
@@ -198,6 +204,13 @@ function ResultsContent() {
     return (
       <main className="min-h-screen flex items-center justify-center px-4 py-12">
         <div className="max-w-xl w-full animate-fade-in">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-bold mb-2">Help us build better tools</h2>
+            <p className="text-muted text-sm">
+              Optional: Answer a few questions to help shape the future of AI coding tools.
+            </p>
+          </div>
+
           <MarketResearchForm
             questions={mrQuestions}
             onComplete={(answers) => {
@@ -215,6 +228,18 @@ function ResultsContent() {
               setPhase("share-card");
             }}
           />
+
+          <div className="text-center mt-6">
+            <button
+              onClick={() => {
+                setMrAnswers({});
+                setPhase("share-card");
+              }}
+              className="text-muted text-sm hover:text-foreground transition-colors cursor-pointer font-medium"
+            >
+              Skip to share card →
+            </button>
+          </div>
         </div>
       </main>
     );
@@ -227,6 +252,16 @@ function ResultsContent() {
           <div className="font-mono text-6xl font-bold text-accent mb-3">
             {result.overallScore}
           </div>
+
+          {/* Percentile Badge */}
+          {result.percentile !== undefined && (
+            <div className="inline-block mb-4 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20">
+              <span className="text-sm font-semibold text-accent">
+                You're in the top {100 - result.percentile}% of engineers
+              </span>
+            </div>
+          )}
+
           <h1 className="text-3xl md:text-4xl font-bold mb-2">
             {result.archetype.name}
           </h1>
@@ -294,6 +329,22 @@ function ResultsContent() {
             <span className="font-semibold">Your growth focus: </span>
             {result.archetype.growthFocus}
           </p>
+        </div>
+
+        {/* fabriqa.ai CTA */}
+        <div className="p-6 rounded-xl bg-gradient-to-r from-accent/10 to-accent/5 border-2 border-accent/20 mb-10">
+          <h3 className="text-lg font-bold mb-2">Ready to level up?</h3>
+          <p className="text-sm text-muted mb-4">
+            fabriqa.ai helps you move from {result.archetype.name} to Architect with spec-driven development, intelligent context management, and agent orchestration.
+          </p>
+          <a
+            href="https://fabriqa.ai?ref=assessment"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block px-6 py-2.5 rounded-lg bg-accent text-white text-sm font-semibold hover:bg-accent/90 transition-colors"
+          >
+            Get Early Access →
+          </a>
         </div>
 
         <div className="text-center">

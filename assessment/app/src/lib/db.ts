@@ -228,3 +228,36 @@ export async function ensureAssessmentSchema() {
 
   await globalThis.assessmentSchemaReady;
 }
+
+export async function calculatePercentile(score: number): Promise<number> {
+  const pool = getPool();
+
+  try {
+    const result = await pool.query(
+      `
+      WITH score_stats AS (
+        SELECT
+          score_overall,
+          COUNT(*) OVER () as total_count,
+          SUM(CASE WHEN score_overall <= $1 THEN 1 ELSE 0 END) OVER () as lower_count
+        FROM assessments
+        WHERE score_overall IS NOT NULL
+      )
+      SELECT
+        ROUND((lower_count::numeric / total_count::numeric) * 100, 0) as percentile
+      FROM score_stats
+      LIMIT 1
+      `,
+      [score]
+    );
+
+    if (result.rows.length === 0) {
+      return 50; // Default percentile if no data
+    }
+
+    return Math.round(Number(result.rows[0].percentile));
+  } catch (error) {
+    console.error("Error calculating percentile:", error);
+    return 50; // Fallback to middle on error
+  }
+}

@@ -106,6 +106,7 @@ export interface AssessmentResult {
   capabilityScores: CapabilityScore[];
   archetype: Archetype;
   lowestCapabilities: CapabilityScore[];
+  percentile?: number;
 }
 
 export type MaturityAnswers = Record<string, number>;

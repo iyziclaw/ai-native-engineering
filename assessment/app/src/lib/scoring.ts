@@ -4,11 +4,12 @@ import type {
   CapabilityScore,
   AssessmentData,
 } from "./types";
+import { calculatePercentile } from "./db";
 
-export function calculateResults(
+export async function calculateResults(
   answers: MaturityAnswers,
   data: AssessmentData
-): AssessmentResult {
+): Promise<AssessmentResult> {
   const capabilityScores: CapabilityScore[] = [];
 
   for (const cap of data.capabilities) {
@@ -52,10 +53,14 @@ export function calculateResults(
   const sorted = [...capabilityScores].sort((a, b) => a.score - b.score);
   const lowestCapabilities = sorted.slice(0, 2);
 
+  // Calculate percentile (this is async, so the caller needs to await)
+  const percentile = await calculatePercentile(overallScore);
+
   return {
     overallScore,
     capabilityScores,
     archetype,
     lowestCapabilities,
+    percentile,
   };
 }

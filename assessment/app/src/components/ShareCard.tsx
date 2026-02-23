@@ -33,7 +33,17 @@ export default function ShareCard({ result, tools, teamSize }: ShareCardProps) {
   };
 
   const handleShare = async () => {
-    const text = `I'm "${result.archetype.name}" with a score of ${result.overallScore}/100 on the AI-Native Engineering Maturity Assessment! ${result.archetype.tagline}\n\nTake the assessment: https://assessment.ainative.engineering`;
+    const percentile = result.percentile !== undefined
+      ? `Top ${100 - result.percentile}% of engineers\n`
+      : "";
+
+    const text = `🤖 I'm "${result.archetype.name}" — ${result.archetype.tagline}
+
+${percentile}Score: ${result.overallScore}/100
+
+Assess yourself: https://assessment.ainative.engineering
+
+#AI #Engineering #DevTools`;
 
     if (navigator.share) {
       try {
@@ -51,18 +61,28 @@ export default function ShareCard({ result, tools, teamSize }: ShareCardProps) {
       {/* Card preview */}
       <div
         id="share-card"
-        className="bg-card border border-border rounded-xl p-6 md:p-8 max-w-lg mx-auto"
+        className="bg-gradient-to-br from-card to-accent/5 border-2 border-accent/20 rounded-2xl p-8 md:p-10 max-w-lg mx-auto shadow-xl"
       >
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="text-xs text-muted uppercase tracking-wider mb-2">
+          <div className="text-xs text-muted uppercase tracking-widest mb-3 font-semibold">
             AI-Native Engineering Maturity
           </div>
-          <div className="font-mono text-5xl font-bold text-accent mb-2">
+
+          {/* Big Score */}
+          <div className="font-mono text-7xl font-bold text-accent mb-2">
             {result.overallScore}
           </div>
-          <h2 className="text-2xl font-bold mb-1">{result.archetype.name}</h2>
-          <p className="text-muted text-sm italic">
+
+          {/* Percentile Badge */}
+          {result.percentile !== undefined && (
+            <div className="inline-block mb-4 px-4 py-1.5 rounded-full bg-accent text-white text-sm font-bold shadow-md">
+              TOP {100 - result.percentile}% OF ENGINEERS
+            </div>
+          )}
+
+          <h2 className="text-3xl font-bold mb-2">{result.archetype.name}</h2>
+          <p className="text-accent text-base font-medium">
             &ldquo;{result.archetype.tagline}&rdquo;
           </p>
         </div>
@@ -74,11 +94,11 @@ export default function ShareCard({ result, tools, teamSize }: ShareCardProps) {
 
         {/* Tool badges */}
         {tools && tools.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-1.5 mb-4">
+          <div className="flex flex-wrap justify-center gap-2 mb-4">
             {tools.map((tool) => (
               <span
                 key={tool}
-                className="px-2 py-0.5 text-xs rounded-full bg-accent/10 text-accent-light border border-accent/20"
+                className="px-3 py-1 text-sm rounded-full bg-accent/10 text-accent font-semibold border border-accent/30"
               >
                 {tool}
               </span>
@@ -88,13 +108,13 @@ export default function ShareCard({ result, tools, teamSize }: ShareCardProps) {
 
         {/* Team size */}
         {teamSize && (
-          <div className="text-center text-xs text-muted">{teamSize}</div>
+          <div className="text-center text-sm text-muted font-medium">{teamSize}</div>
         )}
 
         {/* Footer */}
-        <div className="text-center mt-4 pt-4 border-t border-border">
-          <div className="text-xs text-muted">
-            ainative.engineering/assessment
+        <div className="text-center mt-6 pt-6 border-t border-accent/20">
+          <div className="text-xs text-muted font-medium">
+            🚀 fabriqa.ai | ainative.engineering/assessment
           </div>
         </div>
       </div>
