@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { calculateResults } from "@/lib/scoring";
 import { getGrowthRecommendation } from "@/lib/archetypes";
 import { fetchActiveSurveyWithFallback } from "@/lib/questions";
 import type { AssessmentData, MaturityAnswers, MarketResearchAnswers } from "@/lib/types";
+import type { AssessmentResult } from "@/lib/types";
 import RadarChart from "@/components/RadarChart";
 import ShareCard from "@/components/ShareCard";
 import MarketResearchForm from "@/components/MarketResearchForm";
@@ -58,15 +58,21 @@ function ResultsContent() {
     }
   }, [isPreExplorer]);
 
-  const [result, setResult] = useState<Awaited<ReturnType<typeof calculateResults>> | null>(null);
+  const [result, setResult] = useState<AssessmentResult | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (surveyData && maturityAnswers) {
-      calculateResults(maturityAnswers, surveyData)
-        .then(setResult)
-        .catch(console.error)
-        .finally(() => setLoading(false));
+      const fetchResults = async () => {
+        try {
+          const response = await fetch("/api/results?answers=" + encodeURIComponent(JSON.stringify(maturityAnswers)));
+          const data = await response.json();
+          setResult(data);
+        } catch (error) {
+          console.error("Failed to fetch results:", error);
+        }
+      };
+      fetchResults().finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
